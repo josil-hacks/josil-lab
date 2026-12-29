@@ -75,7 +75,7 @@ Dir::Cache::srcpkgcache "";
 APT_POLICY
     printf 'Dir::Etc::sourcelist "%s/security.list";\n' "$config_dir"
     printf 'Dir::Etc::sourceparts "%s/sources.list.d";\n' "$config_dir"
-    printf 'Dir::Etc::Parts "%s/empty";\nDir::Etc::main "/dev/null";\n' "$config_dir"
+    printf 'Dir::Etc::parts "%s/empty";\nDir::Etc::main "/dev/null";\n' "$config_dir"
 } > "$config_dir/security.conf"
 
 export APT_CONFIG="$config_dir/security.conf"
