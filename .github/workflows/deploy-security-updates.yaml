@@ -1,0 +1,37 @@
+name: Deploy server security updates job
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - terraform/deployment/security-updates.sh
+      - terraform/deployment/install-security-updates.sh
+      - .github/scripts/vps-ssh.sh
+      - .github/workflows/deploy-security-updates.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-security-updates
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Install the script and cron entry
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_SSH_HOST_KEY: ${{ vars.VPS_SSH_HOST_KEY }}
+        run: |
+          bash -n terraform/deployment/security-updates.sh
+          .github/scripts/vps-ssh.sh "$(cat terraform/deployment/install-security-updates.sh)" \
+            < terraform/deployment/security-updates.sh
